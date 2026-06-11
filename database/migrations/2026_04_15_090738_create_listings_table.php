@@ -21,7 +21,7 @@ return new class extends Migration
             $table->string('tags');
             $table->string('contact')->nullable();
             $table->string('image')->nullable();
-            $table->string('website');
+            $table->string('website')->nullable();
             $table->longText('description');
             $table->timestamps();
         });

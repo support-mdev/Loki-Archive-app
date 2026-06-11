@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ListingRequest;
 use App\Models\Listing;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -23,7 +23,7 @@ class ListingController extends Controller
             "I am Loki of Asgard, and I am your rightful king.",
             "I have been falling… for 30 minutes!",
             "No one bad is ever truly bad. And no one good is ever truly good.",
-            "We’re not doing Get Help.",
+            "We're not doing Get Help.",
             "Love is a dagger."
         ];
 
@@ -51,38 +51,22 @@ class ListingController extends Controller
     }
 
     //Store Listing Data
-    public function store(Request $request) {
-        
-        $formFields = $request->validate([
-            'source' => 'required|string|max:255',
-            'title' => 'required|string|max:255',
-            'category' => 'required',
-            'origin' => 'required',
-            'contact' => 'nullable|email',
-            'website' => 'nullable|url',
-            'tags' => 'required|string|max:255',
-            'description' => 'required|string|max:255', 
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048'
-        ]);
-
+    public function store(ListingRequest $request) {
+        $formFields = $request->validated();
 
         // Image Upload
         if($request->hasFile('image')){
             $file = $request->file('image');
             $filename = Str::uuid() . '.' . $file->getClientOriginalExtension();
-
-            $formFields['image'] = $file->storeAs('images', $filename, 'local');
+            $formFields['image'] = $file->storeAs('images', $filename, 'public');
         }
-
-        $formFields['user_id'] = auth()->id();
-        Listing::create($formFields);
+        auth()->user()->listings()->create($formFields);
 
         return redirect('/')->with('message', 'Listing created successfully!');
     }
 
     //Show Edit Form
     public function edit(Listing $listing) {
-
         if ($listing->user_id != auth()->id()) {
         abort(403, 'Unauthorized Action');
         }
@@ -91,42 +75,27 @@ class ListingController extends Controller
     }
 
     //Update Listing Data
-    public function update(Request $request, Listing $listing) {
+    public function update(ListingRequest $request, Listing $listing) {
 
     // Make sure logged in user is owner
         if($listing->user_id != auth()->id()){
             abort(403, 'Unauthorized Action');
         }
-
-        $formFields = $request->validate([
-            'source' => 'required|string|max:255',
-            'title' => 'required|string|max:255',
-            'category' => 'required',
-            'origin' => 'required',
-            'contact' => 'nullable|email',
-            'website' => 'nullable|url',
-            'tags' => 'required|string|max:255',
-            'description' => 'required|string|max:255', 
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048'
-        ]);
+        $formFields = $request->validated();
 
         // Image Upload
         if($request->hasFile('image')){
-            
             //Deletes old image
             if($listing->image){
-                Storage::disk('local')->delete($listing->image);
+                Storage::disk('public')->delete($listing->image);
             }
 
             $file = $request->file('image');
             $filename = Str::uuid() . '.' . $file->getClientOriginalExtension();
 
-            $formFields['image'] = $file->storeAs('images', $filename, 'local');
+            $formFields['image'] = $file->storeAs('images', $filename, 'public');
         }
-
-
         $listing->update($formFields);
-
         return back()->with('message', 'Listing updated successfully!');
     }
 
@@ -137,7 +106,9 @@ class ListingController extends Controller
         if($listing->user_id != auth()->id()){
             abort(403, 'Unauthorized Action');
         }        
-        
+        if($listing->image){
+            Storage::disk('public')->delete($listing->image);
+        }
         $listing->delete();
         return redirect('/')->with('message', 'Listing deleted successfully!');
     }
