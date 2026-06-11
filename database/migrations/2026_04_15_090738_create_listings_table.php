@@ -15,12 +15,14 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
             $table->string('title');
+            $table->string('source');
+            $table->string('category');
+            $table->string('origin');
             $table->string('tags');
-            $table->string('company');
-            $table->string('location');
-            $table->string('email');
-            $table->string('website');
-            $table->Longtext('description');
+            $table->string('contact')->nullable();
+            $table->string('image')->nullable();
+            $table->string('website')->nullable();
+            $table->longText('description');
             $table->timestamps();
         });
     }

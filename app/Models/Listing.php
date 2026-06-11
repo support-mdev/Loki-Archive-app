@@ -9,19 +9,36 @@ class Listing extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['source', 'title', 'category', 'origin', 'contact', 'website', 'tags', 'description', 'image', 'user_id'];
+    protected $fillable = [
+        'source', 
+        'title', 
+        'category', 
+        'origin', 
+        'contact', 
+        'website', 
+        'tags', 
+        'description', 
+        'image', 
+        ];
 
-    public function scopeFilter($query, array $filters)
-    {
+        
+        private function sanitizeLikeInput(string $value): string {
+            return addcslashes($value, '%_\\');
+        }
+
+
+    public function scopeFilter($query, array $filters) {
         if($filters['tag'] ?? false) {
-            $query->where('tags', 'like', '%' . $filters['tag'] . '%');
+            $tag = $this->sanitizeLikeInput($filters['tag']);
+            $query->where('tags', 'like', '%' . $tag . '%');
         }
 
         if($filters['search'] ?? false) {
-            $query->where(function ($query) use ($filters) {
-                $query->where('title', 'like', '%' . $filters['search'] . '%')
-                    ->orWhere('description', 'like', '%' . $filters['search'] . '%')
-                    ->orWhere('tags', 'like', '%' . $filters['search'] . '%');
+            $search = $this->sanitizeLikeInput($filters['search']);
+            $query->where(function ($query) use ($search) {
+                $query->where('title', 'like', '%' . $search . '%')
+                    ->orWhere('description', 'like', '%' . $search . '%')
+                    ->orWhere('tags', 'like', '%' . $search . '%');
             });
         }
 
@@ -30,7 +47,6 @@ class Listing extends Model
         }
         
     }
-
         //Relationship with User
         public function user() {
             return $this->belongsTo(User::class, 'user_id');
