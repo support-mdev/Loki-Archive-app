@@ -70,10 +70,10 @@
 
         <div class="mb-6">
             <label class="inline-block text-lg mb-2">
-                Reference Contact / Link
+                Reference Contact
             </label>
 
-            <input type="text" class="border border-gray-200 rounded p-2 w-full" name="contact" value="{{$listing->contact}}">
+            <input type="text" class="border border-gray-200 rounded p-2 w-full" name="contact" value="{{$listing->contact}}" placeholder="example@gmail.com or https://example.com">
 
             @error('contact')
             <p class="text-red-500 text-xs mt-1">{{$message}}</p>
@@ -83,10 +83,10 @@
 
         <div class="mb-6">
             <label class="inline-block text-lg mb-2">
-                Purchase / Source URL
+                Source URL
             </label>
 
-            <input type="text" class="border border-gray-200 rounded p-2 w-full" name="website" value="{{$listing->website}}">
+            <input type="url" class="border border-gray-200 rounded p-2 w-full" name="website" value="{{$listing->website}}" placeholder="https://example.com">
 
             @error('website')
             <p class="text-red-500 text-xs mt-1">{{$message}}</p>

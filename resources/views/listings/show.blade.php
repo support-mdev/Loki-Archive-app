@@ -49,9 +49,7 @@
                 </p>
 
                         @if($listing->contact)
-                        <a href="mailto:{{$listing->contact}}"
-                        class="block bg-green-700 text-white mt-6 py-2 rounded-xl hover:opacity-80">
-
+                        <a href="mailto:{{$listing->contact}}" class="block bg-green-700 text-white mt-6 py-2 rounded-xl hover:opacity-80">
                         <i class="fa-solid fa-envelope"></i>
                         Reference Contact
 
@@ -60,10 +58,7 @@
 
 
                         @if($listing->website)
-                        <a href="{{$listing->website}}"
-                        target="_blank"
-                        class="block bg-black text-white py-2 rounded-xl hover:opacity-80">
-
+                        <a href="{{$listing->website}}" target="_blank" rel="noopener noreferrer" class="block bg-black text-white py-2 rounded-xl hover:opacity-80">
                         <i class="fa-solid fa-globe"></i>
                         View Source / Purchase Link
 
@@ -78,9 +73,12 @@
 
         </x-card>
 
+        @auth
+            @if(auth()->id() === $listing->user_id)
         <x-card class="mt-4 p-2 flex space-x-6">
             <a href="/listings/{{$listing->id}}/edit">
-            <i class="fa-solid fa-pencil"></i> Edit> 
+            <i class="fa-solid fa-pencil"></i> Edit 
+            </a>
 
 
             <form method="POST" action="/listings/{{$listing->id}}">
@@ -89,7 +87,8 @@
                 <button class="text-red-500"><i class="fa-solid fa-trash"></i>Delete</button>
             </form>
         </x-card>
-
+        @endif
+        @endauth
     </div>
 
 </x-layout>

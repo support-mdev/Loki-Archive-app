@@ -10,20 +10,19 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class ListingFactory extends Factory
 {
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
+
     public function definition(): array
     {
         return [
+            'user_id' => \App\Models\User::factory(),
             'title' => $this->faker->sentence(),
-            'tags' => 'laravel, api, backend', 
-            'company' => $this->faker->company(),
-            'email' => $this->faker->companyEmail(),
+            'source' => $this->faker->company(),
+            'category' => $this->faker->randomElement(['Artifact', 'Norse Mythology', 'Variant Record', 'Timeline Event', 'Sacred Relic', 'Merchantry Object', 'Lore Entry']),
+            'origin' => $this->faker->randomElement(['MCU','Norse Mythology', 'Comics', 'TVA']),
+            'tags' => 'loki, trickster, asgard',
+            'contact' => null,
             'website' => $this->faker->url(),
-            'location' => $this->faker->city(),
+            'image' => null,
             'description' => $this->faker->paragraph(5),
         ];
     }
