@@ -14,7 +14,7 @@ class ListingRequest extends FormRequest
     protected function failedAuthorization(): never {
         abort(403, 'Unauthorized Action');
     }
-
+    
     public function rules(): array {
         return [
             'source' => 'required|string|max:255',
@@ -26,7 +26,12 @@ class ListingRequest extends FormRequest
             'tags' => 'required|string|max:255',
             'description' => 'required|string|max:5000',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048'
-
+        ];
+    }
+    public function messages(): array {
+        return [
+            'website.url' => 'Please enter a valid URL (https://example.com)',
+            'contact.email' => 'Please enter a valid email address (name@example.com)'
         ];
     }
 }

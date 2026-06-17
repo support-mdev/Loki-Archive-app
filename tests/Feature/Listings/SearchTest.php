@@ -91,5 +91,33 @@ class SearchTest extends TestCase {
         $response->assertSee('Loki Variant Figure');
         $response->assertDontSee('Thor Hammer Replica');
     }
+    //Sanitization
+    public function test_search_percent_wildcard_does_not_return_all_listings(): void {
+        Listing::factory()->count(3)->create([
+            'user_id' => $this->user->id,
+            'title' => 'Loki Variant Figure'
+        ]);
+        $response = $this->get('/?search=%');
+        $response->assertStatus(200);
+        $response->assertSee('No listings found');
+    }
+    public function test_search_underscore_does_not_act_wildcard(): void {
+        Listing::factory()->count(3)->create([
+            'user_id' => $this->user->id,
+            'title' => 'Loki Variant Figure'
+        ]);
+        $response = $this->get('/?search=_');
+        $response->assertStatus(200);
+        $response->assertSee('No listings found');
+    }
+    public function test_tag_filter_percent_wildcard_does_not_return_all_listings(): void {
+        Listing::factory()->count(3)->create([
+            'user_id' => $this->user->id,
+            'tags' => 'TVA, Variant, Trickster'
+        ]);
+        $response = $this->get('/?tag=%');
+        $response->assertStatus(200);
+        $response->assertSee('No listings found');
+    }
 }
 
